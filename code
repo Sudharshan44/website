@@ -1,0 +1,54 @@
+// src/App.js
+import React, { useState } from 'react';
+import MonacoEditor from '@monaco-editor/react';
+import axios from 'axios';
+
+const languages = ['python', 'javascript', 'cpp', 'java'];
+
+function App() {
+  const [code, setCode] = useState('# Write your code here');
+  const [output, setOutput] = useState('');
+  const [language, setLanguage] = useState('python');
+  const [loading, setLoading] = useState(false);
+
+  const handleRun = async () => {
+    setLoading(true);
+    setOutput('Running...');
+    try {
+      const response = await axios.post('https://emkc.org/api/v2/piston/execute', {
+        language,
+        source: code,
+      });
+      setOutput(response.data.output || response.data.message);
+    } catch (err) {
+      setOutput('Error running code');
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div style={{padding: 20}}>
+      <h1>PrepInsta Clone - Coding Practice</h1>
+      <select value={language} onChange={e => setLanguage(e.target.value)}>
+        {languages.map(lang =>
+          <option key={lang} value={lang}>{lang}</option>
+        )}
+      </select>
+      <MonacoEditor
+        height="400px"
+        language={language}
+        theme="vs-dark"
+        value={code}
+        onChange={(value) => setCode(value)}
+      />
+      <button onClick={handleRun} disabled={loading} style={{ marginTop: 10 }}>
+        {loading ? 'Running...' : 'Run Code'}
+      </button>
+      <pre style={{background: '#222', color: '#fff', padding: 10}}>
+        {output}
+      </pre>
+    </div>
+  );
+}
+
+export default App;
